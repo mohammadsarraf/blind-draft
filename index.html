@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Blind Draft</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0d0f1a;color:#fff;font-family:system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center}
+#app{width:100%;max-width:480px;padding:14px;padding-bottom:40px}
+h1{font-size:34px;margin:20px 0 4px;text-align:center;letter-spacing:1px}
+.sub{text-align:center;color:#9aa;margin-bottom:20px}
+.mode{background:#1a1e33;border:2px solid #2b3150;border-radius:16px;padding:16px;margin:10px 0;cursor:pointer}
+.mode.sel{border-color:#ff8a1f;background:#2a2036}
+.mode b{font-size:18px}.mode div{color:#9aa;font-size:14px;margin-top:4px}
+button{background:#ff8a1f;color:#111;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:700;width:100%;margin-top:14px}
+.badge{display:inline-block;background:#2b3150;border-radius:20px;padding:4px 10px;font-size:12px;margin:2px}
+.hdr{display:flex;gap:8px}
+.pl{flex:1;background:#1a1e33;border:2px solid #2b3150;border-radius:14px;padding:8px;min-width:0}
+.pl.act{border-color:#ff8a1f;box-shadow:0 0 14px #ff8a1f55}
+.pl h3{margin:0;font-size:14px;display:flex;justify-content:space-between}
+.cash{color:#4ade80}
+.slot{font-size:12px;height:22px;line-height:22px;border-bottom:1px solid #2b3150;display:flex;justify-content:space-between;color:#556;overflow:hidden;white-space:nowrap}
+.slot.f{color:#fff}.slot span:first-child{overflow:hidden;text-overflow:ellipsis;margin-right:4px}
+.tot{margin-top:6px;font-size:13px;text-align:center;color:#ff8a1f;font-weight:700}
+.turn{text-align:center;margin:16px 0 8px;font-size:20px;font-weight:700}
+.hint{text-align:center;color:#9aa;font-size:13px;margin-bottom:10px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{perspective:700px;height:130px;cursor:pointer}
+.in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.card.flip .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px}
+.front{background:linear-gradient(145deg,#3b2f7a,#1e2a6b);border:2px solid #5b5bd6}
+.front .p{font-size:30px;font-weight:800;color:#4ade80}.front .q{font-size:26px;opacity:.6}
+.back{transform:rotateY(180deg);background:#fff;color:#111;font-size:12px}
+.back b{font-size:14px;line-height:1.1}.back .s{font-size:22px;font-weight:800;color:#d9480f;margin-top:4px}
+.card.no{opacity:.35;pointer-events:none}
+.won{font-size:22px;text-align:center;margin:16px 0}
+.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #2b3150;font-size:14px}
+</style></head><body><div id="app"></div>
+<script>
+// [name, price, heightIn, careerPPG(approx)]
+const P=[["Michael Jordan",9,78,30.1],["Shaquille O'Neal",9,85,23.7],["Hakeem Olajuwon",8,84,21.8],["David Robinson",8,85,21.1],["Charles Barkley",8,78,22.1],["Karl Malone",8,81,25.0],["Allen Iverson",8,72,26.7],["Kobe Bryant",8,78,25.0],["Tim Duncan",8,83,19.0],["Scottie Pippen",7,79,16.1],["Patrick Ewing",7,84,21.0],["Shawn Kemp",7,82,14.6],["Penny Hardaway",7,79,15.2],["Grant Hill",7,80,16.7],["Kevin Garnett",7,83,17.8],["Vince Carter",7,78,16.7],["Clyde Drexler",7,79,20.4],["John Stockton",6,73,13.1],["Gary Payton",6,76,16.3],["Reggie Miller",6,79,18.2],["Dennis Rodman",6,79,7.3],["Alonzo Mourning",6,82,17.1],["Chris Webber",6,82,20.7],["Jason Kidd",6,76,12.6],["Dikembe Mutombo",5,86,9.8],["Larry Johnson",5,79,16.2],["Dirk Nowitzki",5,84,20.7],["Vlade Divac",4,85,11.8],["Toni Kukoc",4,80,11.6],["Steve Nash",4,75,14.3],["Chris Mullin",4,78,18.2],["Mitch Richmond",4,77,21.0],["Tim Hardaway",4,72,17.7],["Latrell Sprewell",4,77,18.3],["Muggsy Bogues",3,63,7.7],["Rik Smits",3,87,14.8],["Detlef Schrempf",3,82,14.1],["Dan Majerle",3,78,11.7],["Spud Webb",3,66,9.9],["Manute Bol",2,91,2.6],["Gheorghe Muresan",2,91,9.8],["Shawn Bradley",2,90,8.1],["Bill Laimbeer",2,83,12.9],["Mookie Blaylock",2,73,13.5],["Bryant Reeves",2,84,11.6],["Anthony Mason",2,79,10.0],["Mark Eaton",1,85,6.0],["Steve Kerr",1,75,6.0],["Ben Wallace",1,81,5.7],["Chris Dudley",1,83,4.0],["Keith Closs",1,86,3.0],["Dee Brown",1,73,7.0],["Brian Shaw",1,78,8.0],["Sam Cassell",1,75,15.7],["Dale Davis",1,82,7.5]];
+const MODES=[
+{id:"h",icon:"📏",name:"Tallest Team",desc:"Highest combined height wins",v:p=>p[2],f:v=>`${Math.floor(v/12)}'${v%12}"`,tot:v=>(v/12).toFixed(1)+" ft",hi:1,unit:"height"},
+{id:"s",icon:"🤏",name:"Shortest Team",desc:"Lowest combined height wins",v:p=>p[2],f:v=>`${Math.floor(v/12)}'${v%12}"`,tot:v=>(v/12).toFixed(1)+" ft",hi:0,unit:"height"},
+{id:"p",icon:"🏀",name:"Career Points",desc:"Highest combined career PPG wins",v:p=>p[3],f:v=>v.toFixed(1),tot:v=>v.toFixed(1)+" ppg",hi:1,unit:"PPG"}];
+const THEME="90s NBA",BUD=20,N=5;
+const app=document.getElementById("app");
+let mode=MODES[0],G;
+function menu(){
+ app.innerHTML=`<h1>🏀 BLIND DRAFT</h1><div class="sub">Theme: ${THEME} · $${BUD} each · ${N} players · picks are hidden!</div>
+ ${MODES.map(m=>`<div class="mode ${m===mode?'sel':''}" onclick="mode=MODES[${MODES.indexOf(m)}];menu()"><b>${m.icon} ${m.name}</b><div>${m.desc}</div></div>`).join("")}
+ <button onclick="start()">Start Draft</button>
+ <div class="sub" style="margin-top:16px;font-size:12px">You see only the price. Stars can be cheap if the mode doesn't care about fame!</div>`}
+function start(){G={cash:[BUD,BUD],team:[[],[]],turn:0,used:new Set(),cards:null,pick:null};deal()}
+const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function deal(){
+ const av=P.filter(p=>!G.used.has(p[0]));
+ const cheap=sh(av.filter(p=>p[1]==1))[0];
+ const rest=sh(av.filter(p=>p!==cheap)).slice(0,5);
+ G.cards=sh([cheap,...rest]);G.pick=null;draw()}
+function tot(i){return G.team[i].reduce((a,p)=>a+mode.v(p),0)}
+function roster(i){
+ const t=G.team[i];
+ return `<div class="pl ${G.turn==i&&G.cards?'act':''}"><h3>P${i+1}<span class="cash">$${G.cash[i]}</span></h3>
+ ${Array.from({length:N},(_,k)=>t[k]?`<div class="slot f"><span>${t[k][0].split(" ").pop()}</span><span>${mode.f(mode.v(t[k]))}</span></div>`:`<div class="slot"><span>— empty —</span></div>`).join("")}
+ <div class="tot">${mode.tot(tot(i))}</div></div>`}
+function draw(){
+ if(G.team[0].length==N&&G.team[1].length==N)return end();
+ const t=G.turn,left=N-G.team[t].length-1,max=G.cash[t]-left;
+ app.innerHTML=`<div class="sub" style="margin:4px 0">${mode.icon} ${mode.name} · ${THEME}</div>
+ <div class="hdr">${roster(0)}${roster(1)}</div>
+ <div class="turn">Player ${t+1}'s pick</div>
+ <div class="hint">Max you can spend: $${max} (keep $1 per remaining slot)</div>
+ <div class="cards">${G.cards.map((p,i)=>`<div class="card ${G.pick===i?'flip':''} ${G.pick===null&&p[1]>max?'no':''}" onclick="pick(${i})"><div class="in">
+ <div class="face front"><div class="q">?</div><div class="p">$${p[1]}</div></div>
+ <div class="face back"><b>${p[0]}</b><div class="s">${mode.f(mode.v(p))}</div><div>${mode.unit}</div></div></div></div>`).join("")}</div>
+ ${G.pick!==null?`<button onclick="next()">Next →</button>`:""}`}
+function pick(i){
+ if(G.pick!==null)return;
+ const p=G.cards[i],t=G.turn;
+ if(p[1]>G.cash[t]-(N-G.team[t].length-1))return;
+ G.pick=i;G.cash[t]-=p[1];G.team[t].push(p);G.used.add(p[0]);
+ const c=app.querySelectorAll(".card");c[i].classList.add("flip");
+ c.forEach((e,k)=>{if(k!=i)e.classList.add("no")});
+ const b=document.createElement("button");b.textContent="Next →";b.onclick=next;app.appendChild(b);
+ setTimeout(()=>{app.querySelector(".hdr").innerHTML=roster(0)+roster(1)},600)}
+function next(){
+ const o=1-G.turn;
+ G.turn=G.team[o].length<N?o:G.turn;
+ deal()}
+function end(){
+ const a=tot(0),b=tot(1),w=a==b?-1:((a>b)==!!mode.hi?0:1);
+ app.innerHTML=`<h1>${w<0?"🤝 TIE":"🏆 PLAYER "+(w+1)+" WINS"}</h1><div class="sub">${mode.icon} ${mode.name}</div>
+ <div class="hdr">${[0,1].map(i=>`<div class="pl ${w==i?'act':''}"><h3>Player ${i+1}<span class="cash">$${G.cash[i]} left</span></h3>
+ ${G.team[i].map(p=>`<div class="row"><span>${p[0]} <small style="color:#9aa">$${p[1]}</small></span><b>${mode.f(mode.v(p))}</b></div>`).join("")}
+ <div class="tot" style="font-size:18px;margin-top:10px">${mode.tot(tot(i))}</div></div>`).join("")}</div>
+ <button onclick="start()">Rematch</button><button style="background:#2b3150;color:#fff" onclick="menu()">Change Mode</button>`}
+menu();
+</script></body></html>
