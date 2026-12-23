@@ -41,23 +41,25 @@ button{background:#ff8a1f;color:#111;border:0;border-radius:14px;padding:16px;fo
 .dots{display:flex;gap:4px;justify-content:center;margin:6px 0}.dots i{width:14px;height:6px;border-radius:3px;background:#2b3150}.dots i.d{background:#ff8a1f}.dots i.c{background:#fff}
 .ctl{display:flex;gap:8px;align-items:center;margin-top:10px}.ctl .amt{flex:1;text-align:center;font-size:30px;font-weight:800}
 .ctl .sm{width:56px;margin:0;padding:12px 0}.two{display:flex;gap:8px}.two button{flex:1}
-.gray{background:#2b3150!important;color:#fff!important}</style></head><body><div id="app"></div>
+.mys{font-size:12px;letter-spacing:2px;color:#a9a9ff}.num{font-size:64px;font-weight:900;line-height:1}.gray{background:#2b3150!important;color:#fff!important}</style></head><body><div id="app"></div>
 <script>
 // [name, price, heightIn, careerPPG(approx)]
 const P=[["Michael Jordan",9,78,30.1],["Shaquille O'Neal",9,85,23.7],["Hakeem Olajuwon",8,84,21.8],["David Robinson",8,85,21.1],["Charles Barkley",8,78,22.1],["Karl Malone",8,81,25.0],["Allen Iverson",8,72,26.7],["Kobe Bryant",8,78,25.0],["Tim Duncan",8,83,19.0],["Scottie Pippen",7,79,16.1],["Patrick Ewing",7,84,21.0],["Shawn Kemp",7,82,14.6],["Penny Hardaway",7,79,15.2],["Grant Hill",7,80,16.7],["Kevin Garnett",7,83,17.8],["Vince Carter",7,78,16.7],["Clyde Drexler",7,79,20.4],["John Stockton",6,73,13.1],["Gary Payton",6,76,16.3],["Reggie Miller",6,79,18.2],["Dennis Rodman",6,79,7.3],["Alonzo Mourning",6,82,17.1],["Chris Webber",6,82,20.7],["Jason Kidd",6,76,12.6],["Dikembe Mutombo",5,86,9.8],["Larry Johnson",5,79,16.2],["Dirk Nowitzki",5,84,20.7],["Vlade Divac",4,85,11.8],["Toni Kukoc",4,80,11.6],["Steve Nash",4,75,14.3],["Chris Mullin",4,78,18.2],["Mitch Richmond",4,77,21.0],["Tim Hardaway",4,72,17.7],["Latrell Sprewell",4,77,18.3],["Muggsy Bogues",3,63,7.7],["Rik Smits",3,87,14.8],["Detlef Schrempf",3,82,14.1],["Dan Majerle",3,78,11.7],["Spud Webb",3,66,9.9],["Manute Bol",2,91,2.6],["Gheorghe Muresan",2,91,9.8],["Shawn Bradley",2,90,8.1],["Bill Laimbeer",2,83,12.9],["Mookie Blaylock",2,73,13.5],["Bryant Reeves",2,84,11.6],["Anthony Mason",2,79,10.0],["Mark Eaton",1,85,6.0],["Steve Kerr",1,75,6.0],["Ben Wallace",1,81,5.7],["Chris Dudley",1,83,4.0],["Keith Closs",1,86,3.0],["Dee Brown",1,73,7.0],["Brian Shaw",1,78,8.0],["Sam Cassell",1,75,15.7],["Dale Davis",1,82,7.5]];
 const MODES=[
 {id:"h",icon:"📏",name:"Tallest Team",desc:"Highest combined height wins",v:p=>p[2],f:v=>`${Math.floor(v/12)}'${v%12}"`,tot:v=>(v/12).toFixed(1)+" ft",hi:1,unit:"height"},
 {id:"s",icon:"🤏",name:"Shortest Team",desc:"Lowest combined height wins",v:p=>p[2],f:v=>`${Math.floor(v/12)}'${v%12}"`,tot:v=>(v/12).toFixed(1)+" ft",hi:0,unit:"height"},
-{id:"p",icon:"🏀",name:"Career Points",desc:"Highest combined career PPG wins",v:p=>p[3],f:v=>v.toFixed(1),tot:v=>v.toFixed(1)+" ppg",hi:1,unit:"PPG"}];
+{id:"p",f2:p=>`${Math.floor(p[2]/12)}'${p[2]%12}"`,icon:"🏀",name:"Career Points",desc:"Highest combined career PPG wins",v:p=>p[3],f:v=>v.toFixed(1),tot:v=>v.toFixed(1)+" ppg",hi:1,unit:"PPG"}];
+const C={"Michael Jordan":[23,"SG"],"Shaquille O'Neal":[34,"C"],"Hakeem Olajuwon":[34,"C"],"David Robinson":[50,"C"],"Charles Barkley":[34,"PF"],"Karl Malone":[32,"PF"],"Allen Iverson":[3,"SG"],"Kobe Bryant":[8,"SG"],"Tim Duncan":[21,"PF"],"Scottie Pippen":[33,"SF"],"Patrick Ewing":[33,"C"],"Shawn Kemp":[40,"PF"],"Penny Hardaway":[1,"PG"],"Grant Hill":[33,"SF"],"Kevin Garnett":[21,"PF"],"Vince Carter":[15,"SG"],"Clyde Drexler":[22,"SG"],"John Stockton":[12,"PG"],"Gary Payton":[20,"PG"],"Reggie Miller":[31,"SG"],"Dennis Rodman":[91,"PF"],"Alonzo Mourning":[33,"C"],"Chris Webber":[4,"PF"],"Jason Kidd":[5,"PG"],"Dikembe Mutombo":[55,"C"],"Larry Johnson":[2,"PF"],"Dirk Nowitzki":[41,"PF"],"Vlade Divac":[12,"C"],"Toni Kukoc":[7,"SF"],"Steve Nash":[13,"PG"],"Chris Mullin":[17,"SF"],"Mitch Richmond":[2,"SG"],"Tim Hardaway":[10,"PG"],"Latrell Sprewell":[15,"SG"],"Muggsy Bogues":[1,"PG"],"Rik Smits":[45,"C"],"Detlef Schrempf":[9,"PF"],"Dan Majerle":[9,"SG"],"Spud Webb":[4,"PG"],"Manute Bol":[10,"C"],"Gheorghe Muresan":[77,"C"],"Shawn Bradley":[76,"C"],"Bill Laimbeer":[40,"C"],"Mookie Blaylock":[10,"PG"],"Bryant Reeves":[50,"C"],"Anthony Mason":[14,"PF"],"Mark Eaton":[53,"C"],"Steve Kerr":[25,"PG"],"Ben Wallace":[3,"C"],"Chris Dudley":[45,"C"],"Dee Brown":[7,"PG"],"Sam Cassell":[10,"PG"],"Dale Davis":[32,"C"]};
+for(let i=P.length-1;i>=0;i--){if(!C[P[i][0]])P.splice(i,1);else[P[i][4],P[i][5]]=C[P[i][0]]}
 const THEME="90s NBA",BUD=20,N=5;
 const app=document.getElementById("app");
 let mode=MODES[0],G;
 const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 function menu(){
- app.innerHTML=`<h1>🏀 BLIND DRAFT</h1><div class="sub">${THEME} · $${BUD} each · 10 players up for auction</div>
+ app.innerHTML=`<h1>🏀 BLIND DRAFT</h1><div class="sub">${THEME} · $${BUD} each · 10 mystery players up for auction</div>
  ${MODES.map(m=>`<div class="mode ${m===mode?'sel':''}" onclick="mode=MODES[${MODES.indexOf(m)}];menu()"><b>${m.icon} ${m.name}</b><div>${m.desc}</div></div>`).join("")}
  <button onclick="start()">Start Auction</button>
- <div class="sub" style="margin-top:16px;font-size:12px">You only see names. Stats stay hidden until the player is sold. Highest bid wins and it comes out of your $${BUD}.</div>`}
+ <div class="sub" style="margin-top:16px;font-size:12px">Players are anonymous: you only get jersey number, position and sometimes height. The name and stat are revealed after the sale. Highest bid wins and it comes out of your $${BUD}.</div>`}
 function start(){G={cash:[BUD,BUD],team:[[],[]],pool:sh(P).slice(0,10),i:0,sold:null};lot()}
 const tot=i=>G.team[i].reduce((a,p)=>a+mode.v(p),0);
 function need(i){return N-G.team[i].length}
@@ -81,7 +83,7 @@ function draw(){
  if(G.sel<mn)G.sel=mn; if(G.sel>mx)G.sel=mx;
  app.innerHTML=`<div class="sub" style="margin:4px 0">${mode.icon} ${mode.name} · Lot ${G.i+1}/10</div>${dots()}
  <div class="hdr">${roster(0)}${roster(1)}</div>
- <div class="lot"><div class="nm">${p[0]}</div><div class="hid">${mode.unit}: ???</div>
+ <div class="lot"><div class="mys">MYSTERY PLAYER</div><div class="num">#${p[4]}</div><div class="nm" style="font-size:20px">${p[5]}${mode.unit=="height"?"":" · "+mode.f2(p)}</div><div class="hid">${mode.unit}: ???</div>
  <div style="margin-top:10px;color:#9aa;font-size:13px">${G.top<0?"No bids yet":"Top bid · Player "+(G.top+1)}</div><div class="bidnow">$${G.bid}</div></div>
  <div class="turn">Player ${t+1}${G.top<0?" opens":""}</div>
  <div class="hint">Your max: $${mx} (keep $1 per slot left)</div>
